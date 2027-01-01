@@ -1,0 +1,133 @@
+.pair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pair-grid > div {
+  display: grid;
+  gap: 10px;
+  grid-template-rows: repeat(4, 1fr);
+  min-width: 0;
+}
+.pair-grid button {
+  flex-direction: column;
+  min-height: 64px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.pair-grid button span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.reader h2,
+.bad h3 {
+  white-space: pre-line;
+}
+.bubble {
+  background: var(--bg);
+  max-width: 90%;
+  width: fit-content;
+  padding: 16px 20px;
+  border-radius: 18px 18px 18px 3px;
+  justify-self: start;
+}
+.bubble.mine {
+  background: var(--soft);
+  justify-self: end;
+  border-radius: 18px 18px 3px 18px;
+}
+.bubble p {
+  margin: 5px 0;
+}
+.routeNodes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 26px 0 22px;
+  position: relative;
+}
+.routeNodes:before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  left: 10%;
+  right: 10%;
+  border-top: 3px dashed var(--border);
+}
+.routeNode {
+  flex-direction: column;
+  justify-content: flex-start;
+  position: relative;
+  padding: 0 8px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.routeNode span {
+  height: 54px;
+  width: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1rem;
+  background: var(--soft);
+  color: var(--accent);
+  border: 4px solid var(--card);
+  margin-bottom: 6px;
+}
+.routeNode.now span {
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 0 0 3px #9fc7ff;
+}
+.routeNode.clear span {
+  background: #10ad7a;
+  color: white;
+}
+.routeNode small {
+  font-size: 0.77rem;
+}
+.routeNode strong {
+  font-size: 0.87rem;
+}
+@media (max-width: 780px) {
+  .routeNodes {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .routeNodes:before {
+    top: 22px;
+    bottom: 22px;
+    right: auto;
+    left: 25px;
+    border-top: 0;
+    border-left: 3px dashed var(--border);
+  }
+  .routeNode {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    gap: 0 14px;
+    padding: 0;
+    text-align: left;
+  }
+  .routeNode span {
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .routeNode strong {
+    align-self: end;
+  }
+  .routeNode small {
+    align-self: start;
+  }
+}
+
+.reading button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: inset 0 -2px currentColor;
+  border-radius: 4px;
+}
+.reading button:hover,
+.reading button:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}

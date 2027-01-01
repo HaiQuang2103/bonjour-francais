@@ -1,0 +1,73 @@
+import { extra } from "./expansion"
+export const readings = [
+  ...extra.map((x) => x.reading),
+  [
+    "intro",
+    "Bonjour, je m’appelle Nina. Je suis française. J’habite à Lyon avec ma sœur.",
+    "Chào bạn, tôi tên Nina. Tôi là người Pháp. Tôi sống ở Lyon với chị gái.",
+    "Nina sống cùng ai ?",
+    "Chị gái/Bố/Mẹ/Bạn cùng lớp",
+    "Câu cuối có avec ma sœur, nghĩa là cùng chị hoặc em gái.",
+  ],
+  [
+    "heure",
+    "Salut Mai ! Le cours commence à neuf heures. On se retrouve à huit heures et demie devant l’école ?",
+    "Chào Mai! Lớp bắt đầu lúc chín giờ. Mình gặp nhau lúc tám giờ rưỡi trước trường nhé?",
+    "Hai người định gặp nhau lúc nào ?",
+    "8 giờ 30/9 giờ/9 giờ 30/8 giờ",
+    "Câu cuối đề xuất giờ gặp. Neuf heures là giờ bắt đầu học.",
+  ],
+  [
+    "logement",
+    "À louer à Nantes, un petit appartement près de la gare. Il y a une chambre et une cuisine. Le loyer est de cinq cents euros par mois. Pour une visite, téléphonez le matin.",
+    "Cho thuê căn hộ nhỏ gần ga Nantes. Nhà có một phòng ngủ và một bếp. Giá thuê 500 euro mỗi tháng. Muốn xem nhà, hãy gọi điện vào buổi sáng.",
+    "Quand faut-il appeler ?",
+    "Le matin/Le soir/À midi/La nuit",
+    "Câu cuối là lời hướng dẫn, téléphonez le matin.",
+  ],
+  [
+    "loisir",
+    "Samedi, le cinéma du quartier propose deux films gratuits pour les enfants. Le premier commence à quatorze heures. Les adultes paient trois euros. Il faut réserver sa place avant vendredi.",
+    "Thứ Bảy, rạp trong khu phố chiếu hai phim miễn phí cho trẻ em. Phim đầu bắt đầu lúc 14 giờ. Người lớn trả ba euro. Cần đặt chỗ trước thứ Sáu.",
+    "Qui peut entrer gratuitement ?",
+    "Les enfants/Les adultes/Tout le monde/Les parents",
+    "Ngay câu đầu, gratuits pour les enfants giới hạn nhóm được miễn phí.",
+  ],
+  [
+    "voyage",
+    "En raison de travaux, le train de quinze heures pour Lille ne circulera pas ce dimanche. Un car partira devant la gare à quatorze heures trente. Les voyageurs peuvent conserver leur billet. Ceux qui préfèrent reporter leur départ doivent contacter le guichet.",
+    "Do thi công, chuyến tàu 15 giờ đi Lille sẽ không chạy Chủ nhật này. Xe khách sẽ rời trước ga lúc 14 giờ 30. Hành khách có thể giữ vé. Ai muốn hoãn chuyến phải liên hệ quầy vé.",
+    "Que doit faire une personne qui veut partir plus tard ?",
+    "Contacter le guichet/Acheter un billet de car/Attendre sur le quai/Prendre le car à quinze heures",
+    "Câu cuối dùng reporter leur départ với nghĩa hoãn chuyến.",
+  ],
+  [
+    "sport",
+    "Depuis septembre, je vais à la piscine avec mon frère. Au début, je ne pouvais pas nager plus de dix minutes. Maintenant, grâce aux conseils de notre entraîneuse, je peux faire vingt longueurs sans pause. Mon prochain objectif est de participer à une course en juin.",
+    "Từ tháng Chín, tôi đi bơi cùng anh trai. Ban đầu tôi không bơi được quá mười phút. Giờ nhờ lời khuyên của huấn luyện viên, tôi có thể bơi hai mươi lượt chiều dài bể không nghỉ. Mục tiêu tiếp theo là tham gia cuộc đua tháng Sáu.",
+    "Pourquoi la personne a-t-elle progressé ?",
+    "Elle a reçu des conseils./Elle a changé de piscine./Elle a gagné une course./Elle nage seule.",
+    "Grâce aux conseils ở câu ba trực tiếp nêu nguyên nhân tiến bộ.",
+  ],
+  [
+    "debattre",
+    "Lorsque notre entreprise a proposé le télétravail, beaucoup ont apprécié le temps gagné sur les trajets. Pourtant, au bout de six mois, certains collègues se sentaient isolés. Plutôt que de supprimer ce dispositif, la direction a choisi deux jours de présence commune par semaine. Nous pouvons ainsi préparer les projets ensemble tout en gardant des moments de calme pour les tâches individuelles.",
+    "Khi công ty đề xuất làm từ xa, nhiều người thích khoản thời gian đi lại tiết kiệm được. Tuy vậy sau sáu tháng, một số đồng nghiệp thấy cô lập. Thay vì bỏ chế độ này, ban giám đốc chọn hai ngày mỗi tuần mọi người cùng đến văn phòng. Nhờ vậy chúng tôi có thể cùng chuẩn bị dự án và vẫn có lúc yên tĩnh làm việc riêng.",
+    "Quel compromis a été adopté ?",
+    "Deux jours de présence commune/La suppression du télétravail/Une semaine de quatre jours/Des trajets en groupe",
+    "Câu ba đối chiếu phương án loại bỏ với phương án thực tế sau a choisi.",
+  ],
+  [
+    "eco",
+    "Dans notre ville, plusieurs commerçants craignaient que la fermeture du centre aux voitures ne fasse fuir leurs clients. Après trois mois d’essai, les cafés ont accueilli davantage de familles, mais les magasins de meubles ont signalé des difficultés de livraison. La mairie envisage donc de réserver la matinée aux véhicules professionnels. Avant de prendre une décision définitive, elle consultera les habitants.",
+    "Ở thành phố chúng tôi, nhiều chủ cửa hàng sợ việc cấm ô tô ở trung tâm sẽ khiến khách bỏ đi. Sau ba tháng thử nghiệm, các quán cà phê đón thêm nhiều gia đình nhưng các cửa hàng nội thất báo gặp khó khăn giao hàng. Do đó chính quyền đang cân nhắc dành buổi sáng cho xe phục vụ công việc. Họ sẽ tham khảo cư dân trước khi quyết định.",
+    "Quelle mesure reste à l’étude ?",
+    "Autoriser les livraisons le matin/Fermer les cafés/Interdire les meubles/Supprimer la consultation",
+    "Envisage ở câu ba cho biết giải pháp mới đang được cân nhắc.",
+  ],
+]
+export const format: Record<string, string> = {
+  A1: "Nghe 20 phút · Đọc 30 phút · Viết 30 phút (điền biểu mẫu và viết tin nhắn từ 40 từ) · Nói 5–7 phút, chuẩn bị 10 phút.",
+  A2: "Nghe 25 phút · Đọc 30 phút · Viết 45 phút (hai văn bản, mỗi bài từ 60 từ) · Nói 6–8 phút, chuẩn bị 10 phút.",
+  B1: "Nghe 25 phút · Đọc 45 phút · Viết 45 phút (một bài quan điểm từ 160 từ) · Nói khoảng 15 phút, chuẩn bị 10 phút cho phần 3.",
+}

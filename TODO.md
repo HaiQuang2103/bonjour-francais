@@ -1,0 +1,10 @@
+# Công việc còn lại sau bản 0.2
+
+1. Đề nghị giáo viên Pháp ngữ rà soát theo từng ID. Chưa có nguồn IPA đầy đủ, bản ghi người thật hay kết luận CEFR. Bổ sung trạng thái kiểm duyệt, ngoại lệ, từ đồng/trái nghĩa và phân tích hình thái từng từ. Hiện 28 bài đọc đã có chú giải theo cụm. Rà tính nhất quán độ khó, dấu câu, giống và số nhiều.
+2. So với mục tiêu còn 130 bài, 2.720 thẻ, 4.436 câu có đáp án, 30 hội thoại, 72 bài đọc, 30 bài nghe chính. Đã vượt 60 đề viết và 60 nhiệm vụ nói, nên ưu tiên chiều sâu. Tách và kiểm kê chuyên đề ngữ pháp/phát âm độc lập. Chưa đủ 100 chuyên đề. Mở rộng số tình huống cho mỗi dạng luyện mới, tăng hội thoại từ hai lượt lên nhiều lượt, tăng câu dạng suy luận.
+3. Nâng cấp đóng vai theo kịch bản thành đối thoại có phản hồi theo nội dung. Nhận diện chỉ xét mức độ khớp văn bản. Bổ sung tra từ theo dạng biến đổi ngoài phạm vi các cụm đã chú giải, từ đồng nghĩa, nguồn IPA. Xem lại các động từ khiếm khuyết, nhiều trợ động từ, h câm/h bật hơi và COD đứng trước. Hiện chỉ một tập chọn lọc động từ phản thân được hỗ trợ.
+4. Đề DELF hiện có ba bản rút gọn. Cần thêm tài liệu, câu hỏi, âm thanh và chấm theo thang chính thức bởi người có chuyên môn. Xác minh lại tài liệu thi mới nhất trước khi phát hành. Đầu vào vẫn là tự đánh giá kiến thức.
+5. Cần Supabase với hai tài khoản thử riêng để xác minh RLS và xung đột từ xa. Cần AI thật để kiểm tra chất lượng phản hồi. Cấu hình hiện không chứa khóa. API chỉ có hạn mức trong bộ nhớ một tiến trình, không thay thế đăng nhập và giới hạn theo tài khoản khi triển khai công khai. Không đưa máy chủ cá nhân lên mạng công cộng.
+6. Bổ sung hợp nhất bản ghi đa thiết bị, tách bảng tiến độ, tải học liệu theo chương và quản lý tài khoản dùng chung trình duyệt. Hiện vẫn chuyển toàn bộ hồ sơ khi chọn đồng bộ. Xung đột cục bộ có thể tải bản riêng và mở lại dữ liệu mới, không tự hòa trộn.
+7. Cần thử Windows 10, iPad, Android, Safari, giọng fr-FR, micro thật, phông lớn, HTTPS và nâng PWA qua nhiều bản. Nhắc học hiện chỉ khi đang mở ứng dụng. Thống kê radar biểu thị thời gian luyện, chưa có thang đo năng lực nói và viết đáng tin cậy.
+

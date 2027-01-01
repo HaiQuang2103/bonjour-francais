@@ -1,0 +1,42 @@
+{
+  "name": "bonjour-francais",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1",
+    "test": "vitest run tests/ --exclude=**/*.spec.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src content tests",
+    "e2e": "playwright test",
+    "auditContent": "tsx scripts/audit.ts"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.6",
+    "@supabase/supabase-js": "^2.89.0",
+    "french-verbs": "^5.4.0",
+    "french-verbs-lefff": "^3.4.0",
+    "idb": "^8.0.3",
+    "immer": "^11.2.26",
+    "lucide-react": "^0.562.0",
+    "next": "^16.1.0",
+    "papaparse": "^5.5.3",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24",
+    "@types/papaparse": "^5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "prettier": "^3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8",
+    "vitest": "^4"
+  }
+}
+
