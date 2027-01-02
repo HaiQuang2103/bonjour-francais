@@ -1,6 +1,14 @@
 # Bonjour Français
 
-Ứng dụng tự học tiếng Pháp bằng tiếng Việt. Bản 0.2 chạy trên máy cá nhân. Đọc [phạm vi nội dung](CONTENT_STATUS.md) và [phần còn thiếu](TODO.md) trước khi sử dụng cho lớp học hay ôn thi.
+Ứng dụng tự học tiếng Pháp bằng tiếng Việt. Đọc [phạm vi nội dung](CONTENT_STATUS.md) và [phần còn thiếu](TODO.md) trước khi sử dụng cho lớp học hay ôn thi.
+
+## Truy cập từ điện thoại hoặc máy tính khác
+
+Mở [Bonjour Français trên web](https://hocphap.netlify.app/). [Trang cũ](https://bonjour-francais-2103.h-i-quang-3138.chatgpt.site/) vẫn dùng được để xuất dữ liệu khách. Bản này chạy độc lập với máy cá nhân. Dùng trình duyệt thông thường để lưu bài học. Có thể thêm trang vào màn hình chính từ menu trình duyệt nếu thiết bị hỗ trợ.
+
+Ở chế độ khách, mỗi trình duyệt và địa chỉ web giữ một hồ sơ riêng. Để chuyển tiến độ, mở **Cài đặt → Xuất bản sao** trên bản cũ. Chuyển tệp riêng cho chính bạn và chọn **Cài đặt → Nhập bản sao JSON** ở bản mới. Sao lưu dữ liệu đích trước khi xác nhận thay thế. Chỉ gửi đường dẫn hoặc mã QR cho người khác, không gửi tệp hồ sơ.
+
+Bản web tĩnh trên Netlify kết nối Supabase và tải Lefff khi tra động từ lần đầu. API gia sư chỉ chạy trên bản Next.js. Dựng bản Netlify bằng `npm.cmd run build:web -- --netlify`, sau đó tải riêng thư mục `.tools/netlify-ready/hocphap` lên dự án hocphap. Không dùng lại thư mục chuyển hướng hocphap-link. Kiểm tra bằng `node scripts/check-google.mjs` và đăng nhập thật để xác nhận URL trả về.
 
 ## Mở trên Windows
 
@@ -38,15 +46,14 @@ Khi sửa mã, dừng bản production trước khi chạy `npm.cmd run dev`. Kh
 
 PWA hoạt động ở production. Chờ trang tải xong lần đầu, chọn cài đặt từ menu trình duyệt nếu có. Service worker lưu giao diện và học liệu. Chia động từ, đồng bộ và AI cần máy chủ. Giọng fr-FR có thể cần cài trên hệ điều hành và có thể phụ thuộc Internet. Micro cần cấp quyền. Âm thanh chỉ nghe lại trong trang đang mở. Nhận diện có thể dùng dịch vụ bên ngoài của trình duyệt. Lời nhắc chỉ chạy khi ứng dụng đang mở. Đồng hồ học chỉ tính ở màn hoạt động, dừng khi ẩn trang hoặc sau khoảng 2 phút không thao tác.
 
-Máy chủ chỉ lắng nghe trên máy này. Để cài trên điện thoại hay iPad thật cần phục vụ bản build trên HTTPS có quyền truy cập phù hợp. Hãy bổ sung xác thực và hạn mức cho API gia sư trước khi triển khai lên mạng. Không công khai máy chủ cá nhân này.
+Máy chủ mở bằng Bonjour.cmd chỉ lắng nghe trên máy này. Trên điện thoại hay iPad, dùng đường dẫn HTTPS ở đầu tài liệu. Không công khai máy chủ cá nhân. Cần bổ sung xác thực và hạn mức theo người dùng trước khi mở API gia sư cho nhiều người.
 
 ## Tích hợp tùy chọn
 
 Sao chép `.env.example` thành `.env.local` nếu chưa có, điền cấu hình rồi build và khởi động lại.
 
 - AI_URL là URL đầy đủ của endpoint tương thích Chat Completions. AI_KEY và AI_MODEL chỉ được dùng ở máy chủ. API nhận 10 lượt gần nhất, mức học và tối đa 4 chủ đề từng làm sai. Không đặt khóa AI vào biến NEXT_PUBLIC. Khi yêu cầu chữa bài, nội dung nháp và đề bài được gửi cho dịch vụ đã chọn. Đối chiếu lại gợi ý trước khi sửa. Chi phí phụ thuộc nhà cung cấp. API giới hạn 12 lượt mỗi phút trên tiến trình cục bộ. Chỉ đặt AI_ALLOWED_ORIGIN nếu dùng một địa chỉ riêng đã kiểm soát.
-- Chạy `supabase/001_init.sql` một lần ở Supabase, bật đăng nhập email. Điền NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_ANON_KEY bằng URL dự án và khóa công khai. Tuyệt đối không dùng khóa service role. Xác nhận email nếu dịch vụ yêu cầu. Mở Cài đặt để đăng ký hoặc đăng nhập.
-- Người dùng chọn tải lên hoặc tải về toàn bộ hồ sơ. Bản lưu dùng khóa chính owner liên kết auth.users, RLS giới hạn theo chủ sở hữu. Ghi đè bị từ chối nếu phiên bản đám mây đã thay đổi từ lần đọc. Sau xung đột, xuất bản sao cục bộ rồi đăng nhập lại để lựa chọn. Không hợp nhất từng câu. Đăng xuất không xóa hồ sơ cục bộ.
+- Xem [cấu hình tài khoản và đồng bộ Supabase](SUPABASE_SETUP.md). Khi có cấu hình, ứng dụng tách dữ liệu theo tài khoản và tự gửi thay đổi. Trong Cài đặt có thể tải bản đã xác nhận và bản sao trước hợp nhất. Khi chưa kết nối, dùng chế độ khách hoặc mở [biểu mẫu tài khoản](http://localhost:3000/#login).
 
 ## Kiểm tra
 

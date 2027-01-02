@@ -8,7 +8,7 @@ Giữ nguyên dự án và hồ sơ. Đã thực hiện cả sáu giai đoạn �
 | 2 · Nhập môn | 25 bài A0, bài 10 bước, bản đồ, thẻ, ví dụ song ngữ, chấm và giải thích | Kiểm duyệt, IPA, hoạt động nghe phân biệt |
 | 3 · A1 và ôn | 15 bài A1, SM-2, lỗi sai, ghép cặp, ôn tích lũy, XP, huy hiệu | Mở rộng đánh giá theo kỹ năng và bổ sung bài |
 | 4 · A2 và B1 | 15 bài mỗi cấp, viết mẫu, chú giải theo cụm, đóng vai, chia động từ, so sánh, biểu đồ | Học liệu dài hơn, kiểm chứng ngôn ngữ |
-| 5 · Dịch vụ | Bài kiểm tra, ba đề rút gọn, API gia sư, đồng bộ Supabase thủ công, PWA | Dịch vụ thật, đề thi đầy đủ, quyền truy cập khi triển khai |
+| 5 · Dịch vụ | Bài kiểm tra, ba đề rút gọn, API gia sư, Supabase Auth, đồng bộ tự động, chuyển dữ liệu khách, RLS, PWA | Dịch vụ thật, đề thi đầy đủ, quyền truy cập khi triển khai |
 | 6 · Kiểm định | Kiểm tra cấu trúc, tương thích ID và luồng Chrome | Kiểm thử trên nhiều hệ điều hành và thiết bị |
 
 Mỗi lần phát hành cần kiểm tra ID cũ, lịch ôn, bài đang làm, bản sao JSON và phần trăm hiển thị khi tổng bài thay đổi. Không dùng XP, số bài hay thời gian để kết luận đã đạt B1.

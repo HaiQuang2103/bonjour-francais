@@ -11,12 +11,18 @@ import { bank, course, lessons, lookup, shuffle } from "../content"
 import { format } from "../content/reading"
 import { Chart, pct } from "./home"
 import { Exercise } from "./exercise"
+import { merge } from "./merge"
+import { useIdentity } from "./auth"
+import { imageData, client } from "./cloud"
 import { Cloud, validate } from "./sync"
 export function Tests() {
   const { p, go, keyId, edit } = useApp(),
     [lv, set] = useState(levels.includes(keyId.split("-")[0]) ? keyId.split("-")[0] : p.level),
     [clock, tick] = useState(Date.now()),
     [timed, check] = useState(true)
+  useEffect(() => {
+    if (keyId === "entry" && !p.exam && !p.mock) start("entry")
+  }, [])
   const exam = p.exam,
     remaining = exam?.end ? Math.max(0, Math.ceil((exam.end - clock) / 1000)) : 0
   function finish() {
@@ -210,12 +216,16 @@ export function Tests() {
 }
 export function Tutor() {
   const { p, edit, keyId, toast } = useApp(),
-    [mode, set] = useState(keyId ? "Sửa bài viết" : "Hỏi đáp kiến thức"),
-    [lang, choose] = useState("Tiếng Việt"),
+    [mode, set] = useState(keyId ? "Sửa bài viết" : p.tutorMode || "Hỏi đáp kiến thức"),
+    [lang, choose] = useState(p.tutorLang || "Tiếng Việt"),
     [text, type] = useState(p.drafts["write-" + keyId] || ""),
     [status, show] = useState("Đang kiểm tra cấu hình…"),
     [busy, wait] = useState(false)
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_WEB === "1") {
+      show("Bản web chưa bật gia sư AI. Bạn vẫn có thể học, ôn tập và tự đối chiếu bài viết mẫu.")
+      return
+    }
     fetch("/api/tutor")
       .then((r) => r.json())
       .then((v) =>
@@ -231,9 +241,13 @@ export function Tutor() {
     wait(true)
     const chat = [...p.chat, { role: "user", content: text }]
     try {
+      const token = (await client?.auth.getSession())?.data.session?.access_token
       const r = await fetch("/api/tutor", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+        },
         body: JSON.stringify({
           mode,
           lang,
@@ -264,7 +278,15 @@ export function Tutor() {
   return (
     <section className="stack reader">
       <div className="line">
-        <select value={mode} onChange={(e) => set(e.target.value)}>
+        <select
+          value={mode}
+          onChange={(e) => {
+            set(e.target.value)
+            edit((d) => {
+              d.tutorMode = e.target.value
+            })
+          }}
+        >
           {[
             "Hỏi đáp kiến thức",
             "Luyện hội thoại",
@@ -276,7 +298,15 @@ export function Tutor() {
             <option key={t}>{t}</option>
           ))}
         </select>
-        <select value={lang} onChange={(e) => choose(e.target.value)}>
+        <select
+          value={lang}
+          onChange={(e) => {
+            choose(e.target.value)
+            edit((d) => {
+              d.tutorLang = e.target.value
+            })
+          }}
+        >
           {["Tiếng Việt", "Song ngữ Pháp - Việt", "Français"].map((t) => (
             <option key={t}>{t}</option>
           ))}
@@ -284,6 +314,26 @@ export function Tutor() {
       </div>
       {status && <div className="formula">{status}</div>}
       {mode === "Sửa bài viết" && practice[keyId] && <div className="formula">{practice[keyId][0]}</div>}
+      {p.chat.length > 0 && (
+        <button
+          className="soft"
+          onClick={() =>
+            edit((d) => {
+              ;(d.savedChats ??= []).push({ time: Date.now(), messages: [...d.chat] })
+            })
+          }
+        >
+          Lưu hội thoại
+        </button>
+      )}
+      {p.savedChats?.map((c) => (
+        <details key={c.time}>
+          <summary>{new Date(c.time).toLocaleString("vi-VN")}</summary>
+          {c.messages.map((m, j) => (
+            <p key={j}>{m.content}</p>
+          ))}
+        </details>
+      ))}
       {p.chat.map((c, i) => (
         <div key={i}>
           {c.issues?.length && i > 0 ? (
@@ -440,7 +490,7 @@ export function Badges() {
           Chuỗi học {s} ngày · Mục tiêu tuần này{" "}
           {
             Array.from(
-              { length: ((new Date().getDay() + 6) % 7) + 1 },
+              { length: ((new Date(dateKey()).getUTCDay() + 6) % 7) + 1 },
               (_, i) => p.days[dateKey(-i)],
             ).filter(Boolean).length
           }
@@ -465,6 +515,7 @@ export function Badges() {
   )
 }
 export function Settings() {
+  const { user } = useIdentity()
   const { p, edit, replace, toast } = useApp(),
     [voices, set] = useState<SpeechSynthesisVoice[]>([])
   useEffect(() => {
@@ -504,12 +555,13 @@ export function Settings() {
                 const f = e.target.files?.[0]
                 if (!f) return
                 if (f.size > 500000) return toast("Ảnh quá lớn.")
-                const reader = new FileReader()
-                reader.onload = () =>
-                  edit((d) => {
-                    d.avatar = String(reader.result)
-                  })
-                reader.readAsDataURL(f)
+                imageData(f)
+                  .then((data) =>
+                    edit((d) => {
+                      d.avatar = data
+                    }),
+                  )
+                  .catch(() => toast("Ảnh không hợp lệ."))
               }}
             />
           </label>
@@ -523,6 +575,23 @@ export function Settings() {
                 })
               }
             />
+          </label>
+          <label>
+            Múi giờ tính ngày học
+            <select
+              value={p.zone || "Asia/Ho_Chi_Minh"}
+              onChange={(e) =>
+                edit((d) => {
+                  d.zone = e.target.value
+                })
+              }
+            >
+              {Array.from(
+                new Set(["Asia/Ho_Chi_Minh", "UTC", ...(Intl.supportedValuesOf?.("timeZone") || [])]),
+              ).map((z) => (
+                <option key={z}>{z}</option>
+              ))}
+            </select>
           </label>
           <label>
             Mục tiêu học
@@ -545,7 +614,7 @@ export function Settings() {
                 })
               }
             >
-              {[15, 30, 45, 60, 90].map((n) => (
+              {Array.from(new Set([10, 15, 30, 45, 60, 90, p.goal])).map((n) => (
                 <option key={n} value={n}>
                   {n} phút
                 </option>
@@ -642,10 +711,24 @@ export function Settings() {
       </section>
       <section className="stack">
         <h2>Dữ liệu cá nhân</h2>
+        <small>
+          Tiến độ được lưu riêng trên từng trình duyệt. Để chuyển sang thiết bị khác, hãy xuất bản sao,
+          chuyển tệp cho chính mình rồi nhập trên thiết bị mới. Tệp có thể chứa bài viết và hội thoại của
+          bạn.
+        </small>
         <div className="line">
           <button
             className="soft"
-            onClick={() => download(JSON.stringify(p), "bonjour-" + dateKey() + ".json")}
+            onClick={() =>
+              download(
+                JSON.stringify(
+                  user
+                    ? { ...p, account: { id: user.id, email: user.email, created_at: user.created_at } }
+                    : p,
+                ),
+                "bonjour-" + dateKey() + ".json",
+              )
+            }
           >
             Xuất bản sao
           </button>
@@ -659,21 +742,30 @@ export function Settings() {
                 if (f)
                   try {
                     const v = validate(JSON.parse(await f.text()))
-                    if (confirm("Thay toàn bộ dữ liệu cục bộ bằng bản sao?")) replace(v)
+                    if (
+                      confirm(
+                        user
+                          ? "Hợp nhất bản sao vào tài khoản và đồng bộ lên cloud?"
+                          : "Thay toàn bộ dữ liệu cục bộ bằng bản sao?",
+                      )
+                    )
+                      replace(user ? merge(fresh(), v, p, true) : v)
                   } catch {
                     toast("Dữ liệu không hợp lệ.")
                   }
               }}
             />
           </label>
-          <button
-            className="danger"
-            onClick={() => {
-              if (confirm("Xóa toàn bộ tiến độ, cài đặt và hồ sơ cục bộ?")) replace(fresh())
-            }}
-          >
-            Đặt lại tiến độ
-          </button>
+          {!user && (
+            <button
+              className="danger"
+              onClick={() => {
+                if (confirm("Xóa toàn bộ tiến độ, cài đặt và hồ sơ cục bộ?")) replace(fresh())
+              }}
+            >
+              Đặt lại tiến độ
+            </button>
+          )}
         </div>
       </section>
       <Cloud />

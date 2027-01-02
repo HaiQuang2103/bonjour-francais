@@ -19,8 +19,17 @@ import { Road, Lesson, Grammar, Pronunciation } from "../learn"
 import { Deck, Review } from "../deck"
 import { Practice } from "../practice"
 import { Tests, Tutor, Settings, Stats, Badges } from "../more"
+import { Gate, useIdentity } from "../auth"
+import { useReplica, SyncState, Introduction, CloudIcon } from "../sync"
+import { authError } from "../cloud"
+import { scoped, setZone } from "../model"
 import { lessons } from "../../content"
 export default function App() {
+  return <Gate>{(owner) => <Workspace key={owner} owner={owner} />}</Gate>
+}
+function Workspace({ owner }: { owner: string }) {
+  const { user, logout, login } = useIdentity()
+  const [account, openAccount] = useState(false)
   const [p, set] = useState<Profile>(fresh),
     [ready, load] = useState(false),
     [error, fail] = useState(false),
@@ -43,6 +52,12 @@ export default function App() {
   const pending = useRef<Profile | null>(null)
   const stopped = useRef(false),
     parents = useRef(new Set<string>())
+  const replica = useReplica(owner, ready && !conflict && !error, revision(p), (v, old) => {
+    if (revision(current.current) !== old || pending.current) return
+    current.current = v
+    set(v)
+  })
+  setZone(p.zone)
   function replace(v: Profile) {
     if (stopped.current) return
     const expected = revision(current.current)
@@ -51,7 +66,7 @@ export default function App() {
     pending.current = copy
     current.current = copy
     set(copy)
-    writeProfile(copy, expected)
+    writeProfile(copy, expected, owner)
       .then((ok) => {
         if (!ok) {
           stopped.current = true
@@ -69,7 +84,7 @@ export default function App() {
       if (pending.current) {
         try {
           sessionStorage.setItem(
-            "bonjour-inflight",
+            scoped("bonjour-inflight", owner),
             JSON.stringify({ profile: pending.current, parents: [...parents.current] }),
           )
         } catch {
@@ -91,6 +106,7 @@ export default function App() {
   function go(to: number, k = "") {
     const route = to + (k ? "/" + encodeURIComponent(k) : "")
     window.location.hash = route
+    openAccount(false)
     nav(route)
     show(false)
     ring(false)
@@ -100,18 +116,20 @@ export default function App() {
     function sync() {
       const s = location.hash.slice(1)
       nav(/^([0-9]|1[0-5])(\/[\w.-]+)?$/.test(s) ? s : "0")
+      openAccount(false)
       show(false)
       ring(false)
       window.scrollTo(0, 0)
     }
     sync()
     window.addEventListener("hashchange", sync)
-    readProfile()
+    readProfile(owner)
       .then((v) => {
+        if (user && !v.revisionId && !v.updated) v.name = ""
         current.current = v
         set(v)
         try {
-          offer(!!sessionStorage.getItem("bonjour-recovery"))
+          offer(!!sessionStorage.getItem(scoped("bonjour-recovery", owner)))
         } catch {
           /* unavailable */
         }
@@ -130,7 +148,13 @@ export default function App() {
     document.documentElement.style.fontSize = p.size + "px"
   }, [p.dark, p.size])
   useEffect(() => {
-    if (!ready || ![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15].includes(id)) return
+    if (
+      !ready ||
+      replica.checking ||
+      replica.guest ||
+      ![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15].includes(id)
+    )
+      return
     let last = Date.now(),
       start = Date.now()
     function active() {
@@ -153,15 +177,15 @@ export default function App() {
       window.removeEventListener("pagehide", tick)
       tick()
     }
-  }, [ready, id])
+  }, [ready, id, replica.checking, replica.guest])
   useEffect(() => {
     if (!p.remind) return
     const t = setInterval(() => {
       if (
         new Date().toTimeString().slice(0, 5) === p.remind &&
-        localStorage.getItem("reminded") !== dateKey()
+        localStorage.getItem(scoped("reminded", owner)) !== dateKey()
       ) {
-        localStorage.setItem("reminded", dateKey())
+        localStorage.setItem(scoped("reminded", owner), dateKey())
         toast("Đến giờ học tiếng Pháp!")
         if ("Notification" in window && Notification.permission === "granted")
           new Notification("Bonjour Français", { body: "Đến giờ học tiếng Pháp!" })
@@ -232,141 +256,182 @@ export default function App() {
       Lesson,
     ][id] || Home
   return (
-    <Context.Provider value={{ p, edit, go, toast, keyId, replace }}>
-      {menu && <button aria-label="Đóng menu" className="overlay" onClick={() => show(false)} />}
-      <aside className={menu ? "open" : ""}>
-        <button className="brand" onClick={() => go(0)}>
-          <img src="/cat.svg" width="49" alt="" />
-          <span>
-            Bonjour
-            <br />
-            <em>Français</em>
-          </span>
-        </button>
-        <button className="icon close" onClick={() => show(false)} aria-label="Đóng">
-          <X />
-        </button>
-        {[
-          [0, 1, 2, 3, 4],
-          [5, 6, 7, 8],
-          [9, 10, 11],
-          [12, 13, 14],
-        ].map((a, i) => (
-          <div className="group" key={i}>
-            {i > 0 && i < 3 && <div className="groupLabel">{i === 1 ? "Kỹ năng" : "Ôn luyện"}</div>}
-            {a.map(item)}
-          </div>
-        ))}
-      </aside>
-      <main>
-        <div className="wrap">
-          <header>
-            <div className="greet">
-              <h2>
-                {id ? (
-                  pages[id]
-                ) : (
-                  <>
-                    Chào buổi {hour < 11 ? "sáng" : hour < 14 ? "trưa" : hour < 18 ? "chiều" : "tối"},{" "}
-                    {p.name || "bạn"}! 👋
-                  </>
+    <SyncState.Provider value={replica}>
+      <Context.Provider value={{ p, edit, go, toast, keyId, replace }}>
+        {menu && <button aria-label="Đóng menu" className="overlay" onClick={() => show(false)} />}
+        <aside className={menu ? "open" : ""}>
+          <button className="brand" onClick={() => go(0)}>
+            <img src="/cat.svg" width="49" alt="" />
+            <span>
+              Bonjour
+              <br />
+              <em>Français</em>
+            </span>
+          </button>
+          <button className="icon close" onClick={() => show(false)} aria-label="Đóng">
+            <X />
+          </button>
+          {[
+            [0, 1, 2, 3, 4],
+            [5, 6, 7, 8],
+            [9, 10, 11],
+            [12, 13, 14],
+          ].map((a, i) => (
+            <div className="group" key={i}>
+              {i > 0 && i < 3 && <div className="groupLabel">{i === 1 ? "Kỹ năng" : "Ôn luyện"}</div>}
+              {a.map(item)}
+            </div>
+          ))}
+        </aside>
+        <main>
+          <div className="wrap">
+            <header>
+              <div className="greet">
+                <h2>
+                  {id ? (
+                    pages[id]
+                  ) : (
+                    <>
+                      Chào buổi {hour < 11 ? "sáng" : hour < 14 ? "trưa" : hour < 18 ? "chiều" : "tối"},{" "}
+                      {p.name || "bạn"}! 👋
+                    </>
+                  )}
+                </h2>
+                {!id && (
+                  <small>
+                    {new Date().toLocaleDateString("vi-VN", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </small>
                 )}
-              </h2>
-              {!id && (
-                <small>
-                  {new Date().toLocaleDateString("vi-VN", {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </small>
+              </div>
+              <div className="tools">
+                <button title="Chuỗi ngày học" onClick={() => go(13)}>
+                  <Flame fill="#ff851f" color="#ff7514" />
+                  {streak(p)} <span>ngày</span>
+                </button>
+                <button onClick={() => go(12)}>
+                  <Zap color="#f6ae05" fill="#ffc62b" />
+                  {xp} XP
+                </button>
+                <i />
+                <button
+                  title="Sáng / tối"
+                  onClick={() =>
+                    edit((d) => {
+                      d.dark = !p.dark
+                    })
+                  }
+                >
+                  {p.dark ? <Sun /> : <Moon />}
+                </button>
+                <button
+                  title="Thông báo"
+                  onClick={() => {
+                    openAccount(false)
+                    ring(!bell)
+                  }}
+                >
+                  <Bell />
+                  {due > 0 && <b />}
+                </button>
+                {user && <CloudIcon />}
+                <button
+                  aria-label="Hồ sơ"
+                  aria-expanded={account}
+                  onClick={() => {
+                    if (!user) go(14)
+                    openAccount(!account)
+                    ring(false)
+                  }}
+                >
+                  {p.avatar ? (
+                    <img className="avatar" src={p.avatar} alt="" />
+                  ) : (
+                    <span className="avatar">{(p.name || "B")[0].toUpperCase()}</span>
+                  )}
+                  {user && <span className="accountName">{p.name || "Hồ sơ"}</span>}
+                  <ChevronDown size={16} />
+                </button>
+              </div>
+              {account && (
+                <section className="popover stack userMenu">
+                  <button onClick={() => go(14, "account")}>Hồ sơ cá nhân</button>
+                  <button onClick={() => go(14)}>Chỉnh sửa thông tin</button>
+                  <button onClick={() => go(13)}>Thành tích</button>
+                  <button onClick={() => go(12)}>Thống kê học tập</button>
+                  <button onClick={() => go(14, "account")}>Quản lý tài khoản</button>
+                  <button onClick={() => go(14)}>Cài đặt</button>
+                  <button onClick={() => go(14, "cloud")}>Đồng bộ dữ liệu</button>
+                  {user ? (
+                    <button onClick={() => logout().catch((e) => toast(authError(e)))}>Đăng xuất</button>
+                  ) : (
+                    <button className="primary" onClick={login}>
+                      Đăng nhập
+                    </button>
+                  )}
+                </section>
               )}
-            </div>
-            <div className="tools">
-              <button title="Chuỗi ngày học" onClick={() => go(13)}>
-                <Flame fill="#ff851f" color="#ff7514" />
-                {streak(p)} <span>ngày</span>
-              </button>
-              <button onClick={() => go(12)}>
-                <Zap color="#f6ae05" fill="#ffc62b" />
-                {xp} XP
-              </button>
-              <i />
-              <button
-                title="Sáng / tối"
-                onClick={() =>
-                  edit((d) => {
-                    d.dark = !p.dark
-                  })
-                }
-              >
-                {p.dark ? <Sun /> : <Moon />}
-              </button>
-              <button title="Thông báo" onClick={() => ring(!bell)}>
-                <Bell />
-                {due > 0 && <b />}
-              </button>
-              <button aria-label="Hồ sơ" onClick={() => go(14)}>
-                {p.avatar ? (
-                  <img className="avatar" src={p.avatar} alt="" />
-                ) : (
-                  <span className="avatar">{(p.name || "B")[0].toUpperCase()}</span>
-                )}
-                <ChevronDown size={16} />
-              </button>
-            </div>
-            {bell && (
-              <section className="popover">
-                <div className="row">
-                  <h3>Thông báo</h3>
-                  <button onClick={() => ring(false)}>
-                    <X />
+              {bell && (
+                <section className="popover">
+                  <div className="row">
+                    <h3>Thông báo</h3>
+                    <button onClick={() => ring(false)}>
+                      <X />
+                    </button>
+                  </div>
+                  <p>
+                    {due
+                      ? due + " từ đến hạn ôn tập."
+                      : "Hôm nay bạn còn " +
+                        Math.max(0, p.goal - Math.floor((p.days[dateKey()]?.seconds || 0) / 60)) +
+                        " phút để đạt mục tiêu."}
+                  </p>
+                  <button className="link" onClick={() => go(due ? 9 : 15, due ? "" : next(p).id)}>
+                    Học ngay
                   </button>
-                </div>
-                <p>
-                  {due
-                    ? due + " từ đến hạn ôn tập."
-                    : "Hôm nay bạn còn " +
-                      Math.max(0, p.goal - Math.floor((p.days[dateKey()]?.seconds || 0) / 60)) +
-                      " phút để đạt mục tiêu."}
-                </p>
-                <button className="link" onClick={() => go(due ? 9 : 15, due ? "" : next(p).id)}>
-                  Học ngay
+                </section>
+              )}
+            </header>
+            {recovery && (
+              <section className="stack">
+                <p>Một bản ghi dở ở tab này khác với tiến độ đã lưu.</p>
+                <button
+                  className="soft"
+                  onClick={() => {
+                    download(
+                      sessionStorage.getItem(scoped("bonjour-recovery", owner)) || "",
+                      "bonjour-phuc-hoi.json",
+                    )
+                    sessionStorage.removeItem(scoped("bonjour-recovery", owner))
+                    offer(false)
+                  }}
+                >
+                  Tải bản ghi dở
                 </button>
               </section>
             )}
-          </header>
-          {recovery && (
-            <section className="stack">
-              <p>Một bản ghi dở ở tab này khác với tiến độ đã lưu.</p>
-              <button
-                className="soft"
-                onClick={() => {
-                  download(sessionStorage.getItem("bonjour-recovery") || "", "bonjour-phuc-hoi.json")
-                  sessionStorage.removeItem("bonjour-recovery")
-                  offer(false)
-                }}
-              >
-                Tải bản ghi dở
-              </button>
-            </section>
-          )}
-          <Page key={path} mode={id} lesson={lessons.find((l) => l.id === keyId) || next(p)} />
-        </div>
-      </main>
-      <nav>
-        {[0, 1, 2, 9].map(item)}
-        <button className="nav" onClick={() => show(true)}>
-          <Menu />
-          Thêm
-        </button>
-      </nav>
-      {msg && (
-        <div className="toast" role="status">
-          {msg}
-        </div>
-      )}
-    </Context.Provider>
+            <Introduction>
+              <Page key={path} mode={id} lesson={lessons.find((l) => l.id === keyId) || next(p)} />
+            </Introduction>
+          </div>
+        </main>
+        <nav>
+          {[0, 1, 2, 9].map(item)}
+          <button className="nav" onClick={() => show(true)}>
+            <Menu />
+            Thêm
+          </button>
+        </nav>
+        {msg && (
+          <div className="toast" role="status">
+            {msg}
+          </div>
+        )}
+      </Context.Provider>
+    </SyncState.Provider>
   )
 }

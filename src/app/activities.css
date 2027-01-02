@@ -131,3 +131,135 @@
   color: var(--accent);
   text-decoration: underline;
 }
+.accountShell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at top right, var(--soft), var(--bg) 66%);
+}
+.loginBox {
+  width: min(890px, 100%);
+  display: grid;
+  grid-template-columns: 0.85fr 1fr;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 0 20px 65px #10346a16;
+  border: 1px solid var(--border);
+}
+.loginArt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 12px;
+  background: linear-gradient(156deg, #d9ecff, #f3f7ff);
+  color: #173e82;
+  text-align: center;
+}
+.loginArt strong {
+  font-size: 1.4rem;
+  letter-spacing: -0.045em;
+}
+.loginArt img {
+  width: 160px;
+  margin: 46px 0 32px;
+}
+.loginArt h2 {
+  font-size: 2rem;
+}
+.loginBox form {
+  padding: clamp(22px, 4vw, 48px);
+  gap: 15px;
+  min-width: 0;
+}
+.loginBox input:not([type="checkbox"]),
+.passwordInput input {
+  width: 100%;
+  font-size: 16px;
+}
+.loginBox h1 {
+  font-size: 1.65rem;
+  margin: 0;
+}
+.loginBox label.line {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.passwordInput input {
+  padding-right: 46px;
+}
+div:has(> .revealPass) {
+  position: relative;
+}
+.revealPass {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 46px;
+  color: var(--muted);
+}
+.userMenu {
+  min-width: 224px;
+  gap: 6px;
+}
+.userMenu button {
+  justify-content: flex-start;
+  padding: 8px 12px;
+}
+.accountName {
+  max-width: 115px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spinning {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.accountShell meter {
+  accent-color: var(--accent);
+}
+@media (max-width: 680px) {
+  .accountShell {
+    padding: 12px;
+  }
+  .loginBox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loginArt {
+    flex-direction: row-reverse;
+    gap: 14px;
+    padding: 15px;
+  }
+  .loginArt img {
+    width: 58px;
+    margin: 0;
+  }
+  .loginArt h2,
+  .loginArt p {
+    display: none;
+  }
+  .loginBox form {
+    padding: 22px;
+    gap: 12px;
+  }
+  .loginBox .stack {
+    min-width: 0;
+  }
+}
+@media (max-width: 375px) {
+  .tools {
+    gap: 9px;
+  }
+  .tools button {
+    gap: 3px;
+  }
+}

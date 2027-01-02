@@ -1,5 +1,6 @@
 import { comparisons } from "../content/comparisons"
-import { dualAux } from "./verbs"
+import { dualAux, conjugate } from "./verbs"
+import type { VerbsInfo } from "french-verbs-lefff"
 import { useState } from "react"
 import {
   ArrowRight,
@@ -237,6 +238,7 @@ export function Rule({ l }: { l: Unit }) {
 }
 export function finish(p: Profile, l: Unit) {
   const score = (p.answers[l.id] || []).filter((a) => a.correct).length * 20
+  ;(p.completions ??= []).push({ id: l.id, time: Date.now(), responses: [...(p.answers[l.id] || [])] })
   p.best[l.id] = Math.max(p.best[l.id] || 0, score)
   if (score >= 80) {
     award(p, l.id, 20)
@@ -528,6 +530,7 @@ function Comparisons() {
     </section>
   )
 }
+let browserVerbs: VerbsInfo | undefined
 export function Grammar() {
   const { p, keyId, go } = useApp(),
     [lv, set] = useState(
@@ -545,6 +548,16 @@ export function Grammar() {
   const l = course[lv].find((l) => l.id === selected) || course[lv][0]
   async function search() {
     try {
+      if (process.env.NEXT_PUBLIC_STATIC_WEB === "1") {
+        if (!browserVerbs) {
+          const response = await fetch("/conjugations.json")
+          if (!response.ok) throw Error()
+          browserVerbs = (await response.json()) as VerbsInfo
+        }
+        show(conjugate(browserVerbs, verb, tense, gender === "F", aux === "avoir"))
+        fail("")
+        return
+      }
       const r = await fetch(
         "/api/verb?v=" + encodeURIComponent(verb) + "&t=" + tense + "&gender=" + gender + "&aux=" + aux,
       )

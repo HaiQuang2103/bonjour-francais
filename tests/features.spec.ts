@@ -12,7 +12,7 @@ test("nhập thẻ, xuất CSV và sao lưu hồ sơ", async ({ page }) => {
   expect((await exportCsv).suggestedFilename()).toBe("the-tu.csv")
   await page.goto("/#14")
   const backup = page.waitForEvent("download")
-  await page.getByText("Xuất bản sao").click()
+  await page.getByRole("button", { name: "Xuất bản sao", exact: true }).click()
   const file = await (await backup).path()
   page.on("dialog", (d) => d.accept())
   await page.getByText("Đặt lại tiến độ").click()

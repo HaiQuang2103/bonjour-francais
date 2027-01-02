@@ -1,5 +1,6 @@
 node_modules/
 .tools/
+.netlify/
 .next/
 .env*
 !.env.example

@@ -15,7 +15,7 @@ type Recognizer = {
   onend: () => void
 }
 export function Recorder({ target }: { target: string }) {
-  const { toast } = useApp(),
+  const { toast, edit } = useApp(),
     [url, set] = useState(""),
     [busy, record] = useState(false),
     [transcript, transcribe] = useState(""),
@@ -87,7 +87,14 @@ export function Recorder({ target }: { target: string }) {
       const r = new Speech()
       rec.current = r
       r.lang = "fr-FR"
-      r.onresult = (e) => transcribe(e.results[0][0].transcript)
+      r.onresult = (e) => {
+        if (!alive.current) return
+        const transcript = e.results[0][0].transcript
+        transcribe(transcript)
+        edit((d) => {
+          ;(d.speech ??= []).push({ time: Date.now(), target, transcript })
+        })
+      }
       r.onerror = () => toast("Không nhận được lời nói. Bạn vẫn có thể tự ghi âm.")
       r.onend = () => listen(false)
       r.start()

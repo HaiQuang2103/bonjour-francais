@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js"
 import { parseFeedback } from "../../../corrections"
 const { AI_KEY, AI_URL, AI_MODEL } = process.env
 const enabled = !!(AI_KEY && AI_URL && AI_MODEL)
@@ -23,6 +24,16 @@ export async function POST(r: Request) {
   )
     return new Response(null, { status: 403 })
   try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
+      key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    if (url || origin === process.env.AI_ALLOWED_ORIGIN) {
+      const token = r.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1]
+      if (!token || !url || !key) return new Response(null, { status: 401 })
+      const { data, error } = await createClient(url, key, {
+        auth: { persistSession: false },
+      }).auth.getUser(token)
+      if (error || !data.user) return new Response(null, { status: 401 })
+    }
     const body = await r.text()
     if (body.length > 32000) return new Response(null, { status: 413 })
     const { chat, level, mode, lang, errors, prompt } = JSON.parse(body)

@@ -1,0 +1,47 @@
+import { test, expect } from "@playwright/test"
+test("biểu mẫu tài khoản trên điện thoại và khách không có cấu hình", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto("/#login")
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible()
+  await page.getByRole("button", { name: "Tạo tài khoản mới" }).click()
+  await page.getByLabel("Họ và tên").fill("Người Học")
+  await page.getByLabel("Tên hiển thị").fill("An")
+  await page.getByLabel("Email", { exact: true }).fill("bad")
+  const submit = page.getByRole("button", { name: "Tạo tài khoản", exact: true })
+  await submit.click()
+  await expect(page.getByRole("status")).toHaveText("Email không hợp lệ.")
+  await page.getByLabel("Email", { exact: true }).fill("learner@example.invalid")
+  await submit.click()
+  await expect(page.getByRole("status")).toContainText("8 ký tự")
+  const password = page.getByLabel("Mật khẩu", { exact: true })
+  await password.fill("NotARealPassword12")
+  await page.getByRole("button", { name: "Hiện mật khẩu", exact: true }).click()
+  await expect(password).toHaveAttribute("type", "text")
+  await submit.click()
+  await expect(page.getByRole("status")).toContainText("không khớp")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.getByText("Quay lại đăng nhập").click()
+  await page.getByText("Quên mật khẩu?").click()
+  await expect(page.getByText("Gửi liên kết đặt lại")).toBeVisible()
+  await page.getByText("Tiếp tục với tư cách khách").click()
+  await expect(page.locator(".greet")).toBeVisible()
+})
+test("PWA mở lại hồ sơ khách khi ngoại tuyến", async ({ page, context }) => {
+  await page.goto("/")
+  await expect(page.locator(".greet")).toBeVisible()
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await page.getByRole("button", { name: "Hồ sơ", exact: true }).click()
+  await context.setOffline(true)
+  try {
+    await page.getByLabel("Tên hiển thị").fill("Học ngoại tuyến")
+    await page.reload()
+    await expect(page.getByLabel("Tên hiển thị")).toHaveValue("Học ngoại tuyến")
+  } finally {
+    await context.setOffline(false)
+  }
+  await page.reload()
+  await expect(page.getByLabel("Tên hiển thị")).toHaveValue("Học ngoại tuyến")
+})

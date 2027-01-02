@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack -H 127.0.0.1",
     "build": "next build --webpack",
+    "build:web": "node scripts/build-web.mjs",
     "start": "next start -H 127.0.0.1",
     "test": "vitest run tests/ --exclude=**/*.spec.ts",
     "typecheck": "tsc --noEmit",
@@ -26,6 +27,7 @@
     "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "@playwright/test": "^1.57.0",
     "@types/node": "^24",
     "@types/papaparse": "^5",

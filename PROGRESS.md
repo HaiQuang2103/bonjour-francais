@@ -1,5 +1,11 @@
 # Bonjour Français 0.2
 
+## Bản web đa thiết bị
+
+- Đã phát hành [bản web công khai](https://bonjour-francais-2103.h-i-quang-3138.chatgpt.site) trên Sites, phiên bản 1. Mã QR nằm ở Bonjour-QR.png. Giữ kho GitHub riêng tư và máy chủ cục bộ chỉ lắng nghe trên máy cá nhân.
+- Xác minh trên trang công khai với hai hồ sơ Chrome chưa đăng nhập ở 375 và 1366 px. Cả hai trả HTTP 200, hiển thị đúng chiều rộng, lưu tên sau khi tải lại, không chia sẻ hồ sơ. Đã thử tra động từ và chọn cụm từ trong bài đọc. Chưa thử trên điện thoại vật lý.
+- Bản web thử cục bộ đạt 17/17 kiểm thử giao diện. Bỏ qua hai kiểm thử chỉ gọi trực tiếp API động từ của máy chủ Next.js vì bản web tra động từ bằng Lefff trong trình duyệt. Vitest đạt 14/14. Các bước chuyển dữ liệu riêng giữa các thiết bị có trong README.md.
+
 Ứng dụng chạy tại [localhost cổng 3000](http://localhost:3000). Xem [hướng dẫn mở lại](README.md), [kiểm kê học liệu](CONTENT_STATUS.md) và [các việc chưa hoàn tất](TODO.md).
 
 ## Phần đã triển khai tiếp từ 0.1
@@ -42,3 +48,26 @@ Bản 0.1 đã được thử chạy bằng Bonjour.cmd và khởi chạy ở n�
 - Đã sửa trường hợp tải lại quá nhanh khi đổi chế độ sáng tối bằng bản lưu tạm trong lúc IndexedDB chưa ghi xong. Thử lại thành công.
 - Không có lỗi console nghiêm trọng trong kịch bản điều hướng đã chạy. Không suy ra mọi nút, mọi câu hỏi hoặc mọi trình duyệt đều đã được thử. Không thu giọng thật của người dùng.
 
+
+## Tài khoản và đồng bộ Supabase · bản cục bộ
+
+- Đã thêm đăng ký, đăng nhập, khôi phục, Google, thiết lập hồ sơ, quản lý dữ liệu và ảnh. Khách tiếp tục dùng kho cũ. Đọc [hướng dẫn cấu hình và kiểm thử](SUPABASE_SETUP.md).
+- IndexedDB tách theo UUID, bản chờ và biên nhận, sao lưu trước hợp nhất. SQL 002–004 có RLS, phiên đang hoạt động, tính XP, 558 câu đối chiếu và 20 view.
+- Đã chạy lint, typecheck, 18 kiểm thử Vitest, 21 kiểm thử Chrome ở bản Next production, auditContent, build và build:web. PostgreSQL nhúng kiểm tra quyền, ảnh theo đường dẫn, XP, phiên bản, đặt lại và xóa. IndexedDB thử nghiệm kiểm tra cách ly hồ sơ và xác nhận đến trễ.
+- Chưa có cấu hình dự án Supabase thật. Chưa xác nhận đăng nhập, email, OAuth, Storage thật hay đồng bộ hai thiết bị. Chưa cập nhật website công khai.
+
+## Phát hành tài khoản trên web · 02/01/2027 (giờ Việt Nam)
+
+- Sites đã phát hành bản công khai 492b0fa. Đường dẫn https://hocphap.netlify.app chuyển tới https://bonjour-francais-2103.h-i-quang-3138.chatgpt.site. Khi dựng lại cho Sites, đặt NEXT_PUBLIC_SITE_URL bằng địa chỉ đích HTTPS trước khi chạy npm run build:web.
+- Chrome ở chiều rộng 390 và 1440 px qua đường dẫn ngắn đều trả HTTP 200, tải cấu hình email Auth thật, mở đăng ký và vào chế độ khách. Người dùng đã thấy trạng thái đồng bộ trên localhost.
+- Chưa thử đăng nhập tài khoản thật qua web công khai hoặc đồng bộ giữa hai thiết bị. Cần đối chiếu URL xác nhận email và khôi phục trong Supabase. Google chưa bật.
+
+## Sửa thông báo đăng ký · 02/01/2027
+
+- Auth Logs cho thấy POST /signup trả 429 email rate limit exceeded. Bản công khai 919050a phân biệt giới hạn email với giới hạn đăng nhập và chỉ hiện Google khi Auth settings bật provider. Typecheck, lint, 19 kiểm thử và build:web đạt.
+- Còn cần thiết lập SMTP riêng, Google OAuth, xác minh URL chuyển hướng và thử gửi thư thật. Không tắt xác nhận email.
+
+## Netlify trực tiếp · 02/01/2027
+
+- Đã triển khai bản tĩnh 6b38bc31b35d5b596877adf5 lên hocphap.netlify.app, thay chuyển hướng 302. Giữ trang Sites để lấy lại dữ liệu khách theo tên miền.
+- HTTP 200, 34 tài nguyên khớp, HTML có phần Netlify bổ sung. Trình duyệt mở được đăng nhập, trang chủ và lộ trình tại /#1. Xác nhận yêu cầu OAuth đi tới Google đúng callback. Đã xác nhận cả hai URL Netlify được lưu trong Supabase. Nút đăng nhập trên Netlify mở đúng trang Google Accounts. Chưa kiểm tra bước quay về bằng tài khoản thật.

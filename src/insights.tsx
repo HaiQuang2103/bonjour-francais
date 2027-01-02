@@ -15,7 +15,7 @@ export function bestStreak(p: Profile) {
 }
 export function Weekly() {
   const { p } = useApp()
-  const start = (new Date().getDay() + 6) % 7
+  const start = (new Date(dateKey()).getUTCDay() + 6) % 7
   const days = Array.from({ length: start + 1 }, (_, i) => p.days[dateKey(-i)]).filter(Boolean)
   const tasks: [string, number, number][] = [
     ["Học đều", days.length, 5],
